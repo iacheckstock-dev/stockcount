@@ -171,26 +171,67 @@
     #walkDoc, #vrepDoc { padding:0; max-width:none; }
     #walkDoc th { position:static; background:#eee; }
   }
+
+  /* ===== v2.10.0 หน้าตา "น้ำเงินองค์กร" (แบบ A) — เฉพาะหน้าจอ · ไม่แตะหน้าพิมพ์ (#vrepDoc / #walkDoc) ไม่แตะ logic =====
+     สวยที่กรอบ แน่นที่ข้อมูล: แถบหัว · เมนูมีไอคอน · การ์ด · ปุ่ม · ช่องกรอก · กล่องหน้าต่าง — ตารางระยะเท่าเดิม · สีความหมายเดิม (ok/warn/bad/info) */
+  @media screen {
+    :root { --acc:#1d4ed8; --accbg:#e8efff; --line:#e4e7ec; --soft:#f5f7fa; --mut:#667085; }
+    body { background:#f3f5f9; }
+    header { background:linear-gradient(90deg,#0b1f3f,#163a73); color:#fff; border-bottom:0; padding:8px 18px; gap:14px; }
+    header h1 { display:flex; align-items:center; gap:10px; font-size:16px; line-height:1.2; }
+    header h1 .logo { width:32px; height:32px; border-radius:9px; background:#2f6bff; display:flex; align-items:center; justify-content:center; flex:none; }
+    header h1 .logo svg { width:19px; height:19px; color:#fff; }
+    header h1 small { display:block; font-weight:400; font-size:11px; opacity:.75; }
+    header .who { color:#c9d6ef; }
+    header .pill.info { background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.25); }
+    header .pill.warn { background:#ffd8a8; color:#7a4100; }
+    header .pill.bad { background:#ffd1cc; color:#8a1c12; }
+    header .pill.ok { background:#c8f0d2; color:#14532d; }
+    nav { background:#fff; padding:6px 14px; gap:2px; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+    nav button { display:inline-flex; align-items:center; gap:6px; border-bottom:0; border-radius:8px; padding:7px 10px; color:#475467; }
+    nav button:hover { background:var(--soft); }
+    nav button.on { background:var(--accbg); color:var(--acc); border-bottom:0; }
+    nav button svg { width:17px; height:17px; flex:none; }
+    nav .helpbtn { color:var(--acc); }
+    main { padding:16px 18px; }
+    main .card { background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,.06); }
+    main .card h3 { font-size:15px; }
+    .btn { background:var(--acc); border-color:var(--acc); border-radius:8px; font-weight:600; }
+    .btn.sec { background:#fff; color:#344054; border-color:#d0d5dd; font-weight:500; }
+    .btn.sec:hover { background:var(--soft); }
+    .chips button { border-color:#d0d5dd; }
+    .chips button.on { background:var(--acc); border-color:var(--acc); }
+    .pill { font-weight:600; }
+    main th { background:#f2f4f7; color:#475467; }
+    .scroll { background:#fff; border-radius:10px; }
+    .sumgrid > div { background:#fff; border:1px solid var(--line); border-radius:10px; }
+    .steps td.n { color:var(--acc); background:radial-gradient(circle at center, var(--accbg) 12px, transparent 12.5px); }
+    input[type=text], input[type=date], input[type=search], select { border-color:#d0d5dd; border-radius:8px; background:#fff; }
+    #trDlg .box, #revDlg .box, #flagDlg .box, #askDlg .box, #skuDlg .box, #walkDlg .box, #adjDlg .box, #errDlg .box { border-radius:14px; box-shadow:0 20px 40px rgba(16,24,40,.18); }
+    #helpPanel { border-left:0; }
+    /* แผงวิธีใช้กว้าง 460px ทับด้านขวา — เมนูมีไอคอนกว้างขึ้น จึงตัดบรรทัดให้ทุกแท็บกดได้ขณะเปิดวิธีใช้ (ชุดทดสอบเดิม: เปลี่ยนแท็บขณะเปิดวิธีใช้) */
+    body:has(#helpPanel.on) nav { flex-wrap:wrap; padding-right:474px; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>ระบบตรวจนับ — Admin</h1>
+  <h1><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></span><span>ระบบตรวจนับ — Admin<small>หัวหน้าทีมตรวจ · หน้าตา v2.10</small></span></h1>
   <span id="roundTag" class="pill info">-</span>
   <span id="provTag" class="pill warn" style="display:none">ยอดชั่วคราว (POS)</span>
   <span class="who" id="who"></span>
 </header>
 <nav id="nav">
   <!-- v2.7.1: เรียงตามลำดับงาน ก่อนนับ → ระหว่างนับ → ตรวจ/ปิดรอบ -->
-  <button data-t="overview" class="on">หน้าหลัก</button>
-  <button data-t="staff">พนักงาน</button>
-  <button data-t="upload">นำเข้าไฟล์</button>
-  <button data-t="product">ตรวจข้อมูลสินค้า<span class="badge" id="confBadge" style="display:none"></span></button>
-  <button data-t="devices">เครื่อง TC21</button>
-  <button data-t="locations">Location</button>
-  <button data-t="summary">สรุปผลนับ</button>
-  <button data-t="audit">ตรวจสอบ</button>
-  <button data-t="log">บันทึก Admin</button>
+  <button data-t="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>หน้าหลัก</button>
+  <button data-t="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.4.2 4.2 1.9 5 5.4"/></svg>พนักงาน</button>
+  <button data-t="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>นำเข้าไฟล์</button>
+  <button data-t="product"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>ตรวจข้อมูลสินค้า<span class="badge" id="confBadge" style="display:none"></span></button>
+  <button data-t="devices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="M9 6h6"/></svg>เครื่อง TC21</button>
+  <button data-t="locations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Location</button>
+  <button data-t="summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>สรุปผลนับ</button>
+  <button data-t="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>ตรวจสอบ</button>
+  <button data-t="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h11v16H8"/><path d="M5 4h3v16H5z"/><path d="M11 8h5M11 12h5M11 16h3"/></svg>บันทึก Admin</button>
   <button class="helpbtn" id="btnHelp" onclick="helpToggle()">? วิธีใช้</button>
 </nav>
 <main>
