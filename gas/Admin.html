@@ -172,51 +172,47 @@
     #walkDoc th { position:static; background:#eee; }
   }
 
-  /* ===== v2.10.0 หน้าตา "น้ำเงินองค์กร" (แบบ A) — เฉพาะหน้าจอ · ไม่แตะหน้าพิมพ์ (#vrepDoc / #walkDoc) ไม่แตะ logic =====
-     สวยที่กรอบ แน่นที่ข้อมูล: แถบหัว · เมนูมีไอคอน · การ์ด · ปุ่ม · ช่องกรอก · กล่องหน้าต่าง — ตารางระยะเท่าเดิม · สีความหมายเดิม (ok/warn/bad/info) */
+  /* ===== v2.10.1 หน้าตา "เขียวอมฟ้า สว่าง" (แบบ B · v2.10.0 เดิมเป็นน้ำเงิน) — เฉพาะหน้าจอ · ไม่แตะหน้าพิมพ์ (#vrepDoc / #walkDoc) ไม่แตะ logic =====
+     สวยที่กรอบ แน่นที่ข้อมูล: แถบหัว · เมนูมีไอคอน · การ์ด · ปุ่ม · ช่องกรอก · กล่องหน้าต่าง — ตารางระยะเท่าเดิม · สีความหมายเดิม (ok/warn/bad/info)
+     สีธีมเขียวอมฟ้า (teal #0f766e) แยกจากเขียวของ ✓ (--ok #1f7a3a) */
   @media screen {
-    :root { --acc:#1d4ed8; --accbg:#e8efff; --line:#e4e7ec; --soft:#f5f7fa; --mut:#667085; }
-    body { background:#f3f5f9; }
-    header { background:linear-gradient(90deg,#0b1f3f,#163a73); color:#fff; border-bottom:0; padding:8px 18px; gap:14px; }
+    :root { --acc:#0f766e; --accbg:#e6f5f3; --line:#e5e7eb; --soft:#f6f7f9; --mut:#6b7280; }
+    body { background:#f6f8f8; }
+    header { background:#fff; border-bottom:1px solid var(--line); padding:8px 18px; gap:14px; }
     header h1 { display:flex; align-items:center; gap:10px; font-size:16px; line-height:1.2; }
-    header h1 .logo { width:32px; height:32px; border-radius:9px; background:#2f6bff; display:flex; align-items:center; justify-content:center; flex:none; }
+    header h1 .logo { width:32px; height:32px; border-radius:10px; background:linear-gradient(135deg,#14b8a6,#0f766e); display:flex; align-items:center; justify-content:center; flex:none; }
     header h1 .logo svg { width:19px; height:19px; color:#fff; }
-    header h1 small { display:block; font-weight:400; font-size:11px; opacity:.75; }
-    header .who { color:#c9d6ef; }
-    header .pill.info { background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.25); }
-    header .pill.warn { background:#ffd8a8; color:#7a4100; }
-    header .pill.bad { background:#ffd1cc; color:#8a1c12; }
-    header .pill.ok { background:#c8f0d2; color:#14532d; }
-    nav { background:#fff; padding:6px 14px; gap:2px; box-shadow:0 1px 2px rgba(16,24,40,.04); }
-    nav button { display:inline-flex; align-items:center; gap:6px; border-bottom:0; border-radius:8px; padding:7px 10px; color:#475467; }
+    header h1 small { display:block; font-weight:400; font-size:11px; color:var(--mut); }
+    nav { background:#fff; padding:6px 14px 8px; gap:4px; }
+    nav button { display:inline-flex; align-items:center; gap:6px; border:1px solid transparent; border-radius:999px; padding:6px 12px; color:#4b5563; }
     nav button:hover { background:var(--soft); }
-    nav button.on { background:var(--accbg); color:var(--acc); border-bottom:0; }
-    nav button svg { width:17px; height:17px; flex:none; }
-    nav .helpbtn { color:var(--acc); }
+    nav button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+    nav button svg { width:16px; height:16px; flex:none; }
+    nav .helpbtn { color:var(--acc); border-color:var(--accbg); }
     main { padding:16px 18px; }
-    main .card { background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,.06); }
-    main .card h3 { font-size:15px; }
-    .btn { background:var(--acc); border-color:var(--acc); border-radius:8px; font-weight:600; }
-    .btn.sec { background:#fff; color:#344054; border-color:#d0d5dd; font-weight:500; }
+    main .card { background:#fff; border-color:transparent; border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.05), 0 4px 14px rgba(15,118,110,.06); }
+    main .card h3 { font-size:15px; padding-left:9px; border-left:3px solid var(--acc); }
+    .btn { background:var(--acc); border-color:var(--acc); border-radius:10px; font-weight:600; }
+    .btn.sec { background:#fff; color:#1f2937; border-color:#d1d5db; font-weight:500; }
     .btn.sec:hover { background:var(--soft); }
-    .chips button { border-color:#d0d5dd; }
+    .chips button { border-color:#d1d5db; }
     .chips button.on { background:var(--acc); border-color:var(--acc); }
     .pill { font-weight:600; }
-    main th { background:#f2f4f7; color:#475467; }
-    .scroll { background:#fff; border-radius:10px; }
-    .sumgrid > div { background:#fff; border:1px solid var(--line); border-radius:10px; }
-    .steps td.n { color:var(--acc); background:radial-gradient(circle at center, var(--accbg) 12px, transparent 12.5px); }
-    input[type=text], input[type=date], input[type=search], select { border-color:#d0d5dd; border-radius:8px; background:#fff; }
-    #trDlg .box, #revDlg .box, #flagDlg .box, #askDlg .box, #skuDlg .box, #walkDlg .box, #adjDlg .box, #errDlg .box { border-radius:14px; box-shadow:0 20px 40px rgba(16,24,40,.18); }
+    main th { background:#f1f5f4; color:#374151; }
+    .scroll { background:#fff; border-radius:12px; }
+    .sumgrid > div { background:linear-gradient(180deg,#f0faf8,#fff); border:1px solid #d7efea; border-radius:12px; }
+    .steps td.n { color:#fff; background:radial-gradient(circle at center, var(--acc) 12px, transparent 12.5px); }
+    input[type=text], input[type=date], input[type=search], select { border-color:#d1d5db; border-radius:10px; background:#fff; }
+    #trDlg .box, #revDlg .box, #flagDlg .box, #askDlg .box, #skuDlg .box, #walkDlg .box, #adjDlg .box, #errDlg .box { border-radius:16px; box-shadow:0 20px 40px rgba(0,0,0,.16); }
     #helpPanel { border-left:0; }
-    /* แผงวิธีใช้กว้าง 460px ทับด้านขวา — เมนูมีไอคอนกว้างขึ้น จึงตัดบรรทัดให้ทุกแท็บกดได้ขณะเปิดวิธีใช้ (ชุดทดสอบเดิม: เปลี่ยนแท็บขณะเปิดวิธีใช้) */
+    /* แผงวิธีใช้กว้าง 460px ทับด้านขวา — เมนูมีไอคอนกว้างขึ้น จึงตัดบรรทัดให้ทุกแท็บกดได้ขณะเปิดวิธีใช้ */
     body:has(#helpPanel.on) nav { flex-wrap:wrap; padding-right:474px; }
   }
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></span><span>ระบบตรวจนับ — Admin<small>หัวหน้าทีมตรวจ · หน้าตา v2.10</small></span></h1>
+  <h1><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></span><span>ระบบตรวจนับ — Admin<small>หัวหน้าทีมตรวจ · หน้าตา v2.10.1</small></span></h1>
   <span id="roundTag" class="pill info">-</span>
   <span id="provTag" class="pill warn" style="display:none">ยอดชั่วคราว (POS)</span>
   <span class="who" id="who"></span>
