@@ -1,4 +1,8 @@
-# API ของเครื่อง TC21 (API_VERSION 2 · v2.2.6)
+# API ของระบบ (API_VERSION 2 · ระบบ v2.9.5 · หน้า Admin v2.10.1)
+
+เอกสารนี้มี 2 ส่วน: **(ก) API ของเครื่อง TC21** (`gas/Api.gs` ผ่าน Web app) และ **(ข) ฟังก์ชันฝั่งหน้า Admin** (`gas/Code.gs` เรียกผ่าน `google.script.run` — ท้ายเอกสาร)
+
+## (ก) API ของเครื่อง TC21
 
 Web app ของ Apps Script (`gas/Api.gs`) Deploy แบบ **Execute as: Me · Who has access: Anyone**
 URL ลงท้าย `/exec` ตั้งไว้ใน `app/config.json` (`apiUrl`) และชีต Config (`API_URL`)
@@ -109,10 +113,10 @@ URL ลงท้าย `/exec` ตั้งไว้ใน `app/config.json` (`a
 | type | ความหมาย |
 |---|---|
 | `OPEN` | เปิด Location (เซิร์ฟเวอร์ตัดสินเป็นผู้ดูแลหรือผู้ช่วย) |
-| `JOIN` | เข้าร่วมเป็นผู้ช่วยหลังผู้ใช้ยืนยัน |
-| `SUBMIT` | ผู้ช่วยส่งงาน (`auto: true` = ยิงป้ายที่อื่น) |
+| `JOIN` | (ก่อน v2.7.0) เข้าร่วมเป็นผู้ช่วย — เซิร์ฟเวอร์ยังรับจากแอปรุ่นเก่า |
+| `SUBMIT` | (ก่อน v2.7.0) ผู้ช่วยส่งงาน · ตั้งแต่ v2.7.0 = เครื่องออกจาก Location (นับซ้อน / ถูกโอนออก) |
 | `PAUSE` | ผู้ดูแลออกไปที่อื่นชั่วคราว |
-| `CLOSE` | ผู้ดูแลปิด (`total` = ยอดรวมทุกเครื่องที่เห็น) · จากผู้ช่วยรุ่นเก่า = ส่งงาน |
+| `CLOSE` | ผู้ดูแลปิด (`total` = ยอดรวมทุกเครื่องที่เห็น) · `auto: true` (v2.7.4) = แอปปิดให้เองเพราะยิงป้าย Location ถัดไป → Loc_Checks หมายเหตุ "ปิดอัตโนมัติ — ยิงป้าย Location ถัดไป" (ไม่ส่งคำเตือนกลับเครื่อง) · เครื่องที่ไม่ใช่ผู้ดูแลกดปิด = ออกจาก Location (บันทึกเป็น `SUBMIT`) |
 | `EDIT` | มีการแก้ยอด/ยกเลิกการแก้ใน Location |
 
 `lines`/`qty` = ยอดของเครื่องนี้ใน Location · `fromSeq`–`upToSeq` = ช่วง Seq ทั้งเครื่องที่ต้องได้รับครบก่อนตัดสิน
@@ -207,6 +211,7 @@ sequenceDiagram
 ## hello (v2.2.2)
 คำขอ: `{ pending, location }` → `{ ok, round, project }` (v2.5.0: `round` = ROUND_STATUS ให้เครื่องรู้ว่าปิด / เปิดการนับภายใน 1 นาที · `sync` ตอบ `round` ด้วย)
 - เก็บ `{ at, pending, loc }` ใน CacheService key `hb_<Device_ID>` อายุ 6 ชม. ไม่เขียนชีตและไม่ใช้ล็อก
+- (v2.9.0) แอปรายงานตัว **ทันที** เมื่อปลุกจอ / กลับเข้าแอป (กันถี่ไม่เกิน 1 ครั้ง / 5 วินาที) นอกจากรอบปกติทุก 1 นาที — ใช้กับขั้นที่ 1 ปิดรอบ (K3: ต้องมีสัญญาณหลังปิดการนับและค้างส่ง 0)
 - `sync` บันทึกค่าเดียวกันด้วย (`pendingAfter` = จำนวนที่ยังค้างหลังชุดนี้)
 - หน้า Admin → เครื่อง TC21 → คอลัมน์ "ติดต่อล่าสุด": แดงเมื่อไม่ติดต่อเกิน 10 นาทีและครั้งล่าสุดรายงานว่ามีค้าง, เหลืองเมื่อไม่ติดต่อเกิน 10 นาที
 - เครื่องที่ถูกยกเลิกจะได้ `DEVICE_DISABLED` / `BAD_TOKEN` ภายใน 1 นาที และขึ้นแถบแดงทันที
@@ -267,3 +272,61 @@ sequenceDiagram
 ## หน้า Admin (ไม่ใช่ API สาธารณะ)
 ฟังก์ชันใน `Code.gs` ที่ชื่อขึ้นต้นด้วย `api…` (เช่น `apiGetState`, `apiApprove`, `apiLocSubmitFor`, `apiLocTransfer`) เรียกผ่าน
 `google.script.run` จากหน้า Admin เท่านั้น ทำงานด้วยสิทธิ์ของผู้เปิดไฟล์ Sheets และไม่เปิดผ่าน Web app
+
+---
+
+## (ข) ฟังก์ชันฝั่งหน้า Admin (`google.script.run`)
+
+หน้า Admin (`gas/Admin.html`) เปิดจากเมนู **ระบบตรวจนับ** ใน Google Sheets ทำงานในสิทธิ์ของบัญชีที่เปิดไฟล์ (ไม่ผ่าน Web app · ไม่ใช้ token) · ฟังก์ชันที่ "เขียน" ใช้ `withLock_` และบันทึก Admin_Log (`adminAct_`: บันทึกก่อนทำ · ทำไม่สำเร็จ = `<ACTION>_FAILED`) · ฟังก์ชัน "อ่าน" ไม่ใช้ล็อก
+
+**รอบ · ไฟล์นำเข้า · Master (แท็บหน้าหลัก · นำเข้าไฟล์ · ตรวจข้อมูลสินค้า)**
+
+| ฟังก์ชัน | ทำอะไร | เขียน |
+|---|---|---|
+| `apiGetState()` | สถานะทั้งหน้า: รอบ · ไฟล์ · Master · ค่าที่ต้องใช้ (รวม `storeName` `manualUrl` `manualLabel`) | — |
+| `apiRoundStatus()` | สถานะรอบอย่างเดียว (เบา) — ถามทุก 30 วินาทีระหว่าง "เตรียมรอบ" | — |
+| `apiOpenRound(projectId, countDate, roundType)` | เปิด / แก้รอบ (`REAL` / `PILOT`) · รหัสที่ปิดไปแล้วใช้ซ้ำไม่ได้ | Config · `OPEN_ROUND` |
+| `apiSetStoreName(name)` | ชื่อร้าน / สาขาบนรายงานผลต่าง (คงไว้ข้ามรอบ · v2.9.0) | Config · `SET_STORE_NAME` |
+| `apiUpload(kind, rows, meta)` | นำเข้า SAP / POS (`meta.d1Confirmed` บังคับสำหรับ SAP) | Snapshot · Barcode_Map · `UPLOAD_*` |
+| `apiGetCompare()` · `apiDecide(key, decision)` | เทียบ SAP กับ POS · ตัดสินข้อขัดแย้ง | Map_Decisions · `DECIDE_CONFLICT` |
+| `apiApprove(seenHash, ackIds)` · `apiAckWarnings(ids)` | อนุมัติ Master (hash ต้องตรงกับที่เห็น · รับทราบคำเตือนครบ) · รับทราบคำเตือนหลังอนุมัติ | Config · Device_Master · `APPROVE_MASTER` `ACK_WARNING` |
+| `apiSetManual({url, label})` | ลิงก์คู่มือ PDF (v2.9.5) รับเฉพาะ `https://drive.google.com/…` / `https://docs.google.com/…` ไม่เกิน 500 ตัวอักษร · ว่าง = ซ่อนปุ่ม | Config · `SET_MANUAL_URL` |
+| `apiSetApiUrl(url)` | บันทึกที่อยู่ Web app ที่ใช้งานจริง | Config · `SET_API_URL` |
+
+**เครื่อง · Location · พนักงาน**
+
+| ฟังก์ชัน | ทำอะไร | เขียน |
+|---|---|---|
+| `apiDevicesState()` | ตารางเครื่อง + Location (สถานะ · ติดต่อล่าสุด · ค้างส่ง · Seq ขาด) | — |
+| `apiPairCode(deviceId)` · `apiSeedDevices(count, prefix)` | รหัสจับคู่ 6 หลัก (30 นาที ครั้งเดียว) · สร้างรายชื่อเครื่อง | Devices · `DEVICE_PAIR_CODE` `DEVICE_ADD` |
+| `apiSetDeviceActive(deviceId, active, reason, note)` | ยกเลิก / เปิดใช้เครื่อง (เหตุผล เสีย / หาย / เลิกใช้) | Devices · `DEVICE_REVOKE` `DEVICE_ENABLE` |
+| `apiImportDeviceFile(text, fileName)` | นำเข้าไฟล์ Export ของเครื่อง (รับเฉพาะรายการที่ยังไม่มี) | Count_Log · Import_Files · `IMPORT_FILE` |
+| `apiLocTransfer(loc, toDevice, reason)` · `apiLocResolveFlag(loc, reason)` | โอนการดูแล · ปิดธงต้องตรวจซ้ำ | Loc_Members · Loc_Checks · `LOC_TRANSFER` `LOC_FLAG_RESOLVE` |
+| `apiReconcile()` | กระทบยอดทั้งรอบ (ดัชนีเทียบ Count_Log + ยอดตอนปิด) — K4 | Config `LAST_RECONCILE` · `RECONCILE` (`INDEX_FIX` ถ้าแก้) |
+| `apiStaffState()` · `apiStaffAdd` · `apiStaffEdit` · `apiStaffActive` | รายชื่อ + จำนวนรายการรอบนี้ · เพิ่ม · แก้ · ปิด/เปิดใช้ | Staff · `STAFF_*` |
+| `apiTestKit(nReal, nFake)` | ชุดป้ายทดสอบ (อ่านอย่างเดียว) | — |
+
+**สรุปผล · ปรับยอด · รายงาน (แท็บสรุปผลนับ · ตรวจสอบ)**
+
+| ฟังก์ชัน | ทำอะไร | เขียน |
+|---|---|---|
+| `apiSummary()` · `apiSkuDetail(key)` | สรุปผลนับ (ดูอย่างเดียว) · ไล่ย้อน SKU ว่านับที่ไหน เครื่องไหน ใคร | — |
+| `apiSummarySave()` | สรุปผลและบันทึก — ตัวเลขเหมือนครั้งก่อน (ลายนิ้วมือ `sig` ตรง) ไม่บันทึกซ้ำ ยกเว้นครั้งก่อนบันทึกก่อนปิดการนับ (`resave`) | Variance · Dash_Data · Config `SUMMARY_SAVED` · `SUMMARY_SAVE` |
+| `apiAdjust(o)` · `apiAdjustReverse(id, staff, why)` | ปรับยอดด้วยมือ · กลับรายการ (บรรทัดใหม่จำนวนตรงข้าม อ้าง Ref_ID) | Adjustments · `ADJUST` `ADJUST_REVERSE` |
+| `apiVarianceReport({all, check})` | ข้อมูลรายงานผลต่าง: คำนวณผลใหม่เทียบลายนิ้วมือกับผลที่บันทึก (ใช้ล็อก) · คืน `totals` (รวม `dev` `adj`) และ `locs {closed, total, open}` · `check:true` (v2.9.2) ไม่บันทึก | — |
+| `apiVarianceLog({run, sig, all, totals})` | บันทึกการออกรายงาน หลังผู้ใช้เลือกแบบพิมพ์ (ตรวจแค่ว่ายังเป็นผลครั้งเดิม) | `PRINT_VARIANCE` |
+| `apiPrintStatus()` | รายงานที่พิมพ์ล่าสุดเทียบผลสรุปที่บันทึกล่าสุด `{saved, savedAt, printed, printedAt, prints}` — ใช้เตือนในกล่องปิดรอบ (v2.9.4) | — |
+| `apiAudit(kind, q, opt)` · `apiStaffEdits()` · `apiDeviceIncidents()` | แท็บตรวจสอบ: ค้นตาม SKU / Location / ผู้ตรวจ · ผู้ตรวจแก้ข้อมูลบ่อย · เหตุการณ์ของเครื่อง | — |
+| `apiAdminLog(round, q, offset)` · `apiAckLogWarn()` | แท็บบันทึก Admin: เลือกรอบ · ค้นคำ (ค้นทุกคอลัมน์ ไม่สนตัวพิมพ์) · ทีละ 100 · รับทราบคำเตือนบันทึกหาย | `ADMIN_LOG_WARN_ACK` |
+
+**ปิดการนับ · ปิดรอบ (การ์ดปิดการนับและเงื่อนไขปิดรอบ)**
+
+| ฟังก์ชัน | ทำอะไร | เขียน |
+|---|---|---|
+| `apiOpenLocations()` | Location ที่ยังไม่ปิด `[[loc, status, owner]]` — เตือนในกล่องปิดการนับ (v2.9.3) | — |
+| `apiCountClose(staff)` · `apiCountReopen(staff, why)` | ปิดการนับ · เปิดการนับอีกครั้ง (ต้องมีเหตุผล) | Config · `COUNT_CLOSE` `COUNT_REOPEN` |
+| `apiK3Status()` | ตรวจ K3 แบบเบา (Devices + Cache) — หน้าหลักเรียกทุก 15 วินาทีขณะเปิดและเห็นบนจอ | — |
+| `apiCloseCheckFast()` · `apiCloseCheck()` | ตรวจเงื่อนไขแบบเร็ว (ไม่คำนวณผลสรุป) · แบบเต็ม K1–K7 (คำนวณผลสรุปใหม่เทียบ K5) · คืน `ver` (v2.9.5: แถว Adjustments + ผลสรุปที่บันทึก) ให้หน้า Admin รู้ว่าผลตรวจล้าสมัย | — |
+| `apiCloseRound(staff, confirm, test)` | ปิดรอบ: ตรวจ K1–K7 ซ้ำที่เซิร์ฟเวอร์ → สำรองไฟล์ → ตรวจไฟล์สำรอง → ล้างชีตงาน (ค้างกลางทาง = ทำต่อได้) | Count_History · Drive · `CLOSE_ROUND*` `ARCHIVE_VERIFY*` |
+| `apiVerifyArchive(projectId)` | ตรวจไฟล์สำรองย้อนหลัง (checksum เทียบ Count_History) | `ARCHIVE_CHECK` |
+
