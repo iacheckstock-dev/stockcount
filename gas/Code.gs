@@ -1252,7 +1252,7 @@ function k3Check_(cfg) {
   return { ok: !bad.length && !!closedAt, wait: bad, detail: detail, fix: fix, short: short, list: bad.concat(good) };
 }
 
-/** หน้า Admin: ตรวจเฉพาะ K3 แบบเบา (v2.9.0) — ใช้ตอนรอเครื่องหลังปิดการนับ (หน้า Admin เรียกเองทุก 15 วินาที สูงสุด 3 นาที) · ไม่ใช้ล็อก ไม่เขียนชีต */
+/** หน้า Admin: ตรวจเฉพาะ K3 แบบเบา (v2.9.0) — ใช้ตอนรอเครื่องหลังปิดการนับ (v2.9.1: หน้า Admin เรียกเองทุก 15 วินาที ต่อเนื่องขณะหน้าหลักเปิดและเห็นบนจอ · หยุดเมื่อไม่ใช้งาน 60 นาที) · ไม่ใช้ล็อก ไม่เขียนชีต */
 function apiK3Status() {
   var cfg = readConfig_();
   var out = { at: now_(), project: cfg.PROJECT_ID || '', status: cfg.ROUND_STATUS || 'NONE' };
@@ -1763,7 +1763,7 @@ function apiSetManual(o) {
   });
 }
 
-/** หน้า Admin: ข้อมูลรายงานผลต่าง — ใช้ล็อก (คำนวณผลสรุปใหม่เทียบลายนิ้วมือกับครั้งที่บันทึก) · บันทึก Admin_Log ทุกครั้งที่ออกรายงาน */
+/** หน้า Admin: ข้อมูลรายงานผลต่าง — ใช้ล็อก (คำนวณผลสรุปใหม่เทียบลายนิ้วมือกับครั้งที่บันทึก) · opts.check = true (หน้า Admin ใช้ตั้งแต่ v2.9.2) = ตรวจอย่างเดียว ไม่บันทึก — PRINT_VARIANCE บันทึกโดย apiVarianceLog หลังผู้ใช้เลือกแบบพิมพ์ · ไม่ส่ง check = บันทึก PRINT_VARIANCE ทันที (แบบเดิม) */
 function apiVarianceReport(opts) {
   opts = opts || {};
   return withLock_(function () {
